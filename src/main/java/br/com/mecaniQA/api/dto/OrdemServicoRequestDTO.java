@@ -1,6 +1,7 @@
 package br.com.mecaniQA.api.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.NotEmpty;
 
 import java.util.List;
@@ -10,12 +11,15 @@ import java.util.List;
 public class OrdemServicoRequestDTO {
 
     @NotBlank(message = "O nome do cliente é obrigatório")
+    @Size(max = 150)
     private String clienteNome;
 
     @NotBlank(message = "O veículo é obrigatório")
+    @Size(max = 150)
     private String veiculo;
 
     @NotBlank(message = "A descrição do problema é obrigatória")
+    @Size(max = 500)
     private String descricaoProblema;
 
     @NotEmpty(message = "A ordem de serviço precisa ter ao menos um serviço")

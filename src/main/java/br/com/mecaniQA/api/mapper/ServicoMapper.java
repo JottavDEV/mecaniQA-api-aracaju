@@ -1,19 +1,17 @@
 package br.com.mecaniQA.api.mapper;
 
+import org.springframework.stereotype.Component;
 import br.com.mecaniQA.api.dto.ServicoRequestDTO;
 import br.com.mecaniQA.api.dto.ServicoResponseDTO;
 import br.com.mecaniQA.api.model.Servico;
 
 // DTO <-> modelo de Serviço.
-// (A conversão ResultSet -> modelo fica em ServicoResultSetMapper.)
+@Component
 public class ServicoMapper {
 
-    private ServicoMapper() {
-        // classe utilitária: não deve ser instanciada
-    }
 
     // ===================== DTO -> MODEL =====================
-    public static Servico paraModel(ServicoRequestDTO dto) {
+    public Servico paraModel(ServicoRequestDTO dto) {
         Servico servico = new Servico();
         servico.setNomeServico(dto.getNomeServico());
         servico.setDescricaoServico(dto.getDescricaoServico());
@@ -23,7 +21,7 @@ public class ServicoMapper {
     }
 
     // ===================== MODEL -> DTO =====================
-    public static ServicoResponseDTO paraResponseDTO(Servico servico) {
+    public ServicoResponseDTO paraResponseDTO(Servico servico) {
         ServicoResponseDTO dto = new ServicoResponseDTO();
         dto.setCodigoServico(servico.getCodigoServico());
         dto.setNomeServico(servico.getNomeServico());
