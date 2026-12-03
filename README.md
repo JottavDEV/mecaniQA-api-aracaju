@@ -103,12 +103,13 @@ Controller: `ServicoController`
 Exemplo de corpo para `POST /api/servicos`:
 
 ```json
-{
-  "nomeServico": "Manutenção Preventiva",
-  "descricaoServico": "Revisão geral de itens de desgaste",
-  "tempoEstimadoMinutos": 120,
-  "custoTabelado": 150.00
-}
+{ "itens": [ { "codigoSKU": 1, "quantidade": 2 } ] }
+```
+```json
+{ "codigoSKU": 2, "quantidade": 1 }
+```
+```json
+{ "status": "PENDENTE_PAGAMENTO" }
 ```
 
 ### `/api/ordens-servico`
