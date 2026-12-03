@@ -1,5 +1,6 @@
 package br.com.mecaniQA.api.mapper;
 
+import org.springframework.stereotype.Component;
 import br.com.mecaniQA.api.dto.ItemPedidoResponseDTO;
 import br.com.mecaniQA.api.dto.PedidoPecasResponseDTO;
 import br.com.mecaniQA.api.model.ItemPedido;
@@ -9,15 +10,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 // Converte a entidade de modelo no DTO de resposta devolvido ao cliente.
-// (A conversão ResultSet -> modelo fica em PedidoPecasResultSetMapper.)
+@Component
 public class PedidoPecasMapper {
 
-    private PedidoPecasMapper() {
-        // classe utilitária: não deve ser instanciada
-    }
 
     // ===================== MODEL -> DTO =====================
-    public static PedidoPecasResponseDTO paraResponseDTO(PedidoPecas pedido) {
+    public PedidoPecasResponseDTO paraResponseDTO(PedidoPecas pedido) {
         PedidoPecasResponseDTO dto = new PedidoPecasResponseDTO();
         dto.setCodigoPedido(pedido.getCodigoPedido());
         dto.setStatus(pedido.getStatus());

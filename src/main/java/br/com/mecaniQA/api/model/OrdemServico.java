@@ -2,36 +2,53 @@ package br.com.mecaniQA.api.model;
 
 import br.com.mecaniQA.api.enums.StatusOS;
 
+import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+@Entity
+@Table(name = "ordem_servico")
 public class OrdemServico {
 
     // ===================== ATRIBUTOS =====================
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "codigo_os", nullable = false)
     private long codigoOS;
+    @Column(name = "cliente_nome", nullable = false, length = 150)
     private String clienteNome;
+    @Column(name = "veiculo", nullable = false, length = 150)
     private String veiculo;
+    @Column(name = "descricao_problema", nullable = false, length = 500)
     private String descricaoProblema;
-    private List<Servico> servicos;
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(name = "ordem_servico_servico",
+            joinColumns = @JoinColumn(name = "codigo_os"),
+            inverseJoinColumns = @JoinColumn(name = "codigo_servico"))
+    private List<Servico> servicos = new ArrayList<>();
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false)
     private StatusOS status;
+    @Column(name = "data_abertura", nullable = false, updatable = false)
     private LocalDateTime dataAbertura;
+    @Column(name = "data_atualizacao", nullable = false)
     private LocalDateTime dataAtualizacao;
 
     // ===================== CONSTRUTOR PRIVADO =====================
-    // Privado de propósito: a única forma de criar uma OrdemServico é
-    // através de OrdemServico.builder()...build(). O construtor recebe
-    // o próprio Builder e "copia" os valores acumulados nele.
+    // Construtor padrão para o JPA; a criação de negócio usa o Builder.
+    protected OrdemServico() {
+    }
+
     private OrdemServico(Builder builder) {
         LocalDateTime agora = LocalDateTime.now();
         this.codigoOS = builder.codigoOS;
         this.clienteNome = builder.clienteNome;
         this.veiculo = builder.veiculo;
         this.descricaoProblema = builder.descricaoProblema;
-        this.servicos = builder.servicos;
+        this.servicos = new ArrayList<>(builder.servicos);
         // Uma OS nova nasce ABERTO e com datas de "agora". Os valores só
-        // vêm preenchidos no Builder quando o Mapper reconstrói uma OS
-        // que já existe no banco.
+        // podem ser preenchidos no Builder quando necessário.
         this.status = builder.status != null ? builder.status : StatusOS.ABERTO;
         this.dataAbertura = builder.dataAbertura != null ? builder.dataAbertura : agora;
         this.dataAtualizacao = builder.dataAtualizacao != null ? builder.dataAtualizacao : agora;
@@ -76,8 +93,7 @@ public class OrdemServico {
     }
 
     // ===================== SETTERS =====================
-    // Precisam continuar públicos porque o Repository é quem gera
-    // o código (codigoOS) e atualiza a data quando o status muda.
+    // O identificador é gerado pelo Hibernate.
     public void setCodigoOS(long codigoOS) {
         this.codigoOS = codigoOS;
     }
@@ -119,7 +135,7 @@ public class OrdemServico {
             // privado: só se cria um Builder através de OrdemServico.builder()
         }
 
-        // Usados pelo Mapper de ResultSet para reconstruir uma OS já salva.
+        // Campos opcionais do Builder.
         public Builder comCodigoOS(long codigoOS) {
             this.codigoOS = codigoOS;
             return this;
@@ -163,5 +179,16 @@ public class OrdemServico {
         public OrdemServico build() {
             return new OrdemServico(this);
         }
+    }
+    @PrePersist
+    private void antesDeInserir() {
+        LocalDateTime agora = LocalDateTime.now();
+        if (dataAbertura == null) dataAbertura = agora;
+        if (dataAtualizacao == null) dataAtualizacao = agora;
+    }
+
+    @PreUpdate
+    private void antesDeAtualizar() {
+        dataAtualizacao = LocalDateTime.now();
     }
 }

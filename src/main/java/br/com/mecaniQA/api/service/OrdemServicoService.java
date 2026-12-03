@@ -10,22 +10,30 @@ import br.com.mecaniQA.api.model.Servico;
 import br.com.mecaniQA.api.repository.OrdemServicoRepository;
 import br.com.mecaniQA.api.repository.ServicoRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import java.time.LocalDateTime;
+import br.com.mecaniQA.api.dto.OrdemServicoResponseDTO;
+import br.com.mecaniQA.api.mapper.OrdemServicoMapper;
 
 import java.util.List;
 
 @Service
+@Transactional(readOnly = true)
 public class OrdemServicoService {
 
     private final OrdemServicoRepository repository;
+    private final OrdemServicoMapper mapper;
     private final ServicoRepository servicoRepository;
 
-    public OrdemServicoService(OrdemServicoRepository repository, ServicoRepository servicoRepository) {
+    public OrdemServicoService(OrdemServicoRepository repository, ServicoRepository servicoRepository, OrdemServicoMapper mapper) {
         this.repository = repository;
+        this.mapper = mapper;
         this.servicoRepository = servicoRepository;
     }
 
     // ===================== CREATE (US01) =====================
-    public OrdemServico criar(OrdemServicoRequestDTO dto) {
+    @Transactional
+    public OrdemServicoResponseDTO criar(OrdemServicoRequestDTO dto) {
         if (dto == null || dto.getCodigosServicos() == null || dto.getCodigosServicos().isEmpty()) {
             throw new DadosInvalidosException("A ordem de serviço precisa ter ao menos um serviço");
         }
@@ -40,38 +48,47 @@ public class OrdemServicoService {
                 throw new DadosInvalidosException("O código de um dos serviços não foi informado");
             }
             Servico servico = servicoRepository.findById(codigoServico)
-                    .orElseThrow(() -> new ServicoNaoEncontradoException(codigoServico));
+                    .orElseThrow(() -> new DadosInvalidosException(new ServicoNaoEncontradoException(codigoServico).getMessage()));
             builder.adicionarServico(servico);
         }
 
-        return repository.save(builder.build());
+        return mapper.paraResponseDTO(repository.saveAndFlush(builder.build()));
     }
 
     // ===================== READ =====================
-    public List<OrdemServico> listarTodas() {
-        return repository.findAll();
+    public List<OrdemServicoResponseDTO> listarTodas() {
+        return repository.findAllByOrderByCodigoOSAsc().stream()
+                .map(mapper::paraResponseDTO).toList();
     }
 
-    public OrdemServico buscarPorId(long codigoOS) {
+    public OrdemServicoResponseDTO buscarPorId(long codigoOS) {
+        return mapper.paraResponseDTO(buscarEntidade(codigoOS));
+    }
+
+    private OrdemServico buscarEntidade(long codigoOS) {
         return repository.findById(codigoOS)
                 .orElseThrow(() -> new OrdemServicoNaoEncontradaException(codigoOS));
     }
 
     // ===================== UPDATE - STATUS (US02) =====================
-    public OrdemServico atualizarStatus(long codigoOS, StatusOS novoStatus) {
+    @Transactional
+    public OrdemServicoResponseDTO atualizarStatus(long codigoOS, StatusOS novoStatus) {
         if (novoStatus == null) {
             throw new DadosInvalidosException("O novo status é obrigatório");
         }
-        OrdemServico os = buscarPorId(codigoOS);
+        OrdemServico os = buscarEntidade(codigoOS);
         os.setStatus(novoStatus);
-        return repository.update(os);
+        os.setDataAtualizacao(LocalDateTime.now());
+        return mapper.paraResponseDTO(repository.saveAndFlush(os));
     }
 
     // ===================== DELETE =====================
+    @Transactional
     public void deletar(long codigoOS) {
         if (!repository.existsById(codigoOS)) {
             throw new OrdemServicoNaoEncontradaException(codigoOS);
         }
         repository.deleteById(codigoOS);
+        repository.flush();
     }
 }

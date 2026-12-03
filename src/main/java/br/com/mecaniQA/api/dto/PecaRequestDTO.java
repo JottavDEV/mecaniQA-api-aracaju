@@ -2,6 +2,7 @@ package br.com.mecaniQA.api.dto;
 
 import br.com.mecaniQA.api.enums.CategoriaPeca;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
@@ -11,12 +12,14 @@ import jakarta.validation.constraints.PositiveOrZero;
 public class PecaRequestDTO {
 
     @NotBlank(message = "O nome da peça é obrigatório")
+    @Size(max = 150)
     private String nome;
 
     @Positive(message = "O código de barras deve ser um número positivo")
     private long codigobarras;
 
     @NotBlank(message = "O fornecedor é obrigatório")
+    @Size(max = 150)
     private String fornecedor;
 
     @PositiveOrZero(message = "A quantidade não pode ser negativa")
@@ -28,7 +31,9 @@ public class PecaRequestDTO {
     @PositiveOrZero(message = "O preço de venda não pode ser negativo")
     private double precoVenda;
 
+    @Size(max = 50)
     private String tamanho;
+    @Size(max = 50)
     private String cor;
 
     @NotNull(message = "A categoria da peça é obrigatória")

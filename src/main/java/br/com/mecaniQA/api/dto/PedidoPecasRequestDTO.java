@@ -1,3 +1,4 @@
+
 package br.com.mecaniQA.api.dto;
 
 import jakarta.validation.Valid;
@@ -8,8 +9,7 @@ import java.util.List;
 public class PedidoPecasRequestDTO {
 
     @NotEmpty(message = "O pedido precisa ter ao menos um item")
-    @Valid
-    private List<ItemPedidoRequestDTO> itens;
+    private List<@Valid ItemPedidoRequestDTO> itens;
 
     public PedidoPecasRequestDTO() {
     }

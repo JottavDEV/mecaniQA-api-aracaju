@@ -1,6 +1,7 @@
 package br.com.mecaniQA.api.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
 
@@ -9,9 +10,11 @@ import jakarta.validation.constraints.PositiveOrZero;
 public class ServicoRequestDTO {
 
     @NotBlank(message = "O nome do serviço é obrigatório")
+    @Size(max = 150)
     private String nomeServico;
 
     @NotBlank(message = "A descrição do serviço é obrigatória")
+    @Size(max = 500)
     private String descricaoServico;
 
     @Positive(message = "O tempo estimado deve ser maior que zero")

@@ -23,7 +23,9 @@ dependencies {
 
     implementation("org.springframework.boot:spring-boot-starter-validation")
 
-    // Driver JDBC do MySQL (a persistência é feita com java.sql, sem ORM)
+    implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+
+    // Driver MySQL utilizado pelo DataSource gerenciado pelo Spring
     runtimeOnly("com.mysql:mysql-connector-j")
 
     testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")

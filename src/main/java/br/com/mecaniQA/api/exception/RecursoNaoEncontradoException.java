@@ -1,7 +1,6 @@
 package br.com.mecaniQA.api.exception;
 
-// Base das exceções "não encontrado". Os Controllers capturam esta
-// classe para devolver 404.
+// Base das exceções de recurso não encontrado: HTTP 404.
 public class RecursoNaoEncontradoException extends RuntimeException {
 
     public RecursoNaoEncontradoException(String mensagem) {

@@ -1,19 +1,17 @@
 package br.com.mecaniQA.api.mapper;
 
+import org.springframework.stereotype.Component;
 import br.com.mecaniQA.api.dto.PecaRequestDTO;
 import br.com.mecaniQA.api.dto.PecaResponseDTO;
 import br.com.mecaniQA.api.model.Peca;
 
 // DTO <-> modelo de Peça.
-// (A conversão ResultSet -> modelo fica em PecaResultSetMapper.)
+@Component
 public class PecaMapper {
 
-    private PecaMapper() {
-        // classe utilitária: não deve ser instanciada
-    }
 
     // ===================== DTO -> MODEL =====================
-    public static Peca paraModel(PecaRequestDTO dto) {
+    public Peca paraModel(PecaRequestDTO dto) {
         Peca peca = new Peca();
         peca.setNome(dto.getNome());
         peca.setCodigobarras(dto.getCodigobarras());
@@ -28,7 +26,7 @@ public class PecaMapper {
     }
 
     // ===================== MODEL -> DTO =====================
-    public static PecaResponseDTO paraResponseDTO(Peca peca) {
+    public PecaResponseDTO paraResponseDTO(Peca peca) {
         PecaResponseDTO dto = new PecaResponseDTO();
         dto.setCodigoSKU(peca.getCodigoSKU());
         dto.setNome(peca.getNome());

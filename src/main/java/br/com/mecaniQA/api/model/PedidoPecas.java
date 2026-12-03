@@ -2,17 +2,29 @@ package br.com.mecaniQA.api.model;
 
 import br.com.mecaniQA.api.enums.StatusPedido;
 
+import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+@Entity
+@Table(name = "pedido_pecas")
 public class PedidoPecas {
 
     // ===================== ATRIBUTOS =====================
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "codigo_pedido", nullable = false)
     private long codigoPedido;
+    @OneToMany(mappedBy = "pedido", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("id ASC")
     private List<ItemPedido> itens;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false)
     private StatusPedido status;
+    @Column(name = "data_criacao", nullable = false, updatable = false)
     private LocalDateTime dataCriacao;
+    @Column(name = "data_atualizacao", nullable = false)
     private LocalDateTime dataAtualizacao;
 
     // ===================== CONSTRUTOR =====================
@@ -48,7 +60,9 @@ public class PedidoPecas {
     }
 
     public void setItens(List<ItemPedido> itens) {
-        this.itens = itens;
+        List<ItemPedido> novosItens = new ArrayList<>(itens);
+        this.itens.clear();
+        novosItens.forEach(this::adicionarItem);
     }
 
     public void setStatus(StatusPedido status) {
@@ -65,6 +79,7 @@ public class PedidoPecas {
 
     // ===================== REGRAS =====================
     public void adicionarItem(ItemPedido item) {
+        item.setPedido(this);
         this.itens.add(item);
     }
 
@@ -74,5 +89,16 @@ public class PedidoPecas {
             total += item.getSubtotal();
         }
         return total;
+    }
+    @PrePersist
+    private void antesDeInserir() {
+        LocalDateTime agora = LocalDateTime.now();
+        if (dataCriacao == null) dataCriacao = agora;
+        if (dataAtualizacao == null) dataAtualizacao = agora;
+    }
+
+    @PreUpdate
+    private void antesDeAtualizar() {
+        dataAtualizacao = LocalDateTime.now();
     }
 }
